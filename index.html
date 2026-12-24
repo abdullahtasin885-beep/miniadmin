@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Admin Dashboard</title>
+
+  <!-- Telegram WebApp SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&family=Hind+Siliguri:wght@500;600;700;800&display=swap');
+
+    :root {
+      --accent-sky: #38bdf8;
+      --accent-blue: #0284c7;
+      --accent-deep: #1d4ed8;
+      --danger: #ef4444;
+    }
+
+    /* ডিফল্ট লাইট থিম */
+    body.light-theme {
+      --bg: #f1f6fd;
+      --card-bg: #ffffff;
+      --card-border: rgba(2, 132, 199, 0.14);
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --header-bg: linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%);
+      --input-bg: #f8fafc;
+      --shadow-premium: 0 14px 34px rgba(2, 132, 199, 0.08), 0 2px 8px rgba(0, 0, 0, 0.03);
+      --nav-bg: rgba(255, 255, 255, 0.95);
+      --modal-bg: #ffffff;
+      --shape-fill: rgba(2, 132, 199, 0.1);
+      --shape-color: #0284c7;
+    }
+
+    /* ডার্ক থিম */
+    body.dark-theme {
+      --bg: #070f1e;
+      --card-bg: #0d192e;
+      --card-border: rgba(56, 189, 248, 0.16);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --header-bg: linear-gradient(135deg, #0369a1 0%, #081730 100%);
+      --input-bg: #070f1e;
+      --shadow-premium: 0 16px 36px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(2, 132, 199, 0.15);
+      --nav-bg: rgba(13, 25, 46, 0.96);
+      --modal-bg: #0e1b33;
+      --shape-fill: rgba(56, 189, 248, 0.12);
+      --shape-color: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box; margin: 0; padding: 0;
+      font-family: 'Plus Jakarta Sans', 'Hind Siliguri', -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 90px;
+      overflow-x: hidden;
+    }
+
+    .icon-svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    .top-notch-strip {
+      height: 6px;
+      background: linear-gradient(90deg, #38bdf8, #0284c7, #1d4ed8);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    /* হেডার */
+    .admin-header {
+      background: var(--header-bg);
+      padding: 16px 20px;
+      border-radius: 0 0 24px 24px;
+      box-shadow: 0 14px 30px rgba(2, 132, 199, 0.25);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 6px;
+      z-index: 90;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .brand-title {
+      font-size: 18px;
+      font-weight: 900;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ডার্ক মোড অন/অফ সুইচ */
+    .theme-toggle-btn {
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(10px);
+      padding: 6px 14px;
+      border-radius: 25px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      transition: transform 0.15s;
+    }
+    .theme-toggle-btn:active { transform: scale(0.95); }
+    .theme-toggle-btn svg { width: 14px; height: 14px; stroke: #ffffff; }
+
+    /* ট্যাব নেভিগেশন */
+    .admin-nav-bar {
+      background: var(--nav-bg);
+      backdrop-filter: blur(14px);
+      display: flex;
+      border-bottom: 1px solid var(--card-border);
+      position: sticky;
+      top: 68px;
+      z-index: 80;
+    }
+    .admin-tab-btn {
+      flex: 1;
+      padding: 14px 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 800;
+      font-size: 12.5px;
+      cursor: pointer;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .admin-tab-btn.active {
+      color: var(--accent-blue);
+      border-bottom: 3px solid var(--accent-blue);
+    }
+    body.dark-theme .admin-tab-btn.active {
+      color: var(--accent-sky);
+      border-bottom-color: var(--accent-sky);
+      background: rgba(56, 189, 248, 0.05);
+    }
+
+    .admin-page { display: none; padding: 18px 16px; animation: tabFade 0.2s ease-out; }
+    .admin-page.active { display: block; }
+    @keyframes tabFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .clay-card {
+      background: var(--card-bg);
+      border-radius: 26px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-premium);
+      border: 1px solid var(--card-border);
+    }
+    .card-head {
+      font-size: 16px;
+      color: var(--text-main);
+      margin-bottom: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-head svg { color: var(--accent-blue); }
+    body.dark-theme .card-head svg { color: var(--accent-sky); }
+
+    label { font-size: 12.5px; color: var(--text-muted); display: block; margin-bottom: 6px; font-weight: 700; }
+    input {
+      width: 100%;
+      padding: 13px 15px;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      color: var(--text-main);
+      margin-bottom: 14px;
+      font-size: 14px;
+      outline: none;
+      font-weight: 600;
+    }
+    input:focus { border-color: var(--accent-sky); }
+
+    .btn-submit {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 16px;
+      font-weight: 800;
+      font-size: 14.5px;
+      cursor: pointer;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.15s;
+    }
+    .btn-submit:active { transform: scale(0.98); }
+    .btn-blue {
+      background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+      box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.3), 0 6px 18px rgba(2, 132, 199, 0.35);
+    }
+    .btn-sky {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      color: #070f1e;
+      box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.5), 0 6px 18px rgba(56, 189, 248, 0.35);
+    }
+
+    /* পোস্ট প্রিভিউ কার্ড */
+    .post-preview-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-premium);
+    }
+    .preview-banner {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      background: #000;
+      display: block;
+    }
+    .preview-content { padding: 14px 16px; }
+    .post-action-grid { display: flex; gap: 8px; margin-top: 12px; }
+    .btn-sm-edit {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent-blue);
+      padding: 10px;
+      border-radius: 12px;
+      flex: 1;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    body.dark-theme .btn-sm-edit { color: var(--accent-sky); }
+    .btn-sm-del {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #ef4444;
+      padding: 10px;
+      border-radius: 12px;
+      flex: 1;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* লাইভ প্রিভিউ কার্ড (ক্রিয়েট পোস্ট পেজে) */
+    .live-preview-box {
+      border: 2px dashed var(--accent-sky);
+      border-radius: 24px;
+      padding: 14px;
+      margin-bottom: 18px;
+      background: var(--input-bg);
+    }
+
+    /* ইউজার আইটেম */
+    .user-item-row {
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 14px 18px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    /* মডাল ও পপআপ */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(3, 7, 18, 0.82);
+      display: none; align-items: center; justify-content: center; z-index: 200;
+      padding: 16px; backdrop-filter: blur(8px);
+    }
+    .modal-box {
+      background: var(--modal-bg);
+      border-radius: 28px;
+      padding: 24px;
+      width: 100%;
+      max-width: 360px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+      border: 1px solid var(--card-border);
+      text-align: center;
+      animation: zoomIn 0.2s ease-out;
+    }
+    @keyframes zoomIn { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+    .modal-shape-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--shape-fill);
+      border: 1.5px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+      color: var(--shape-color);
+    }
+    .modal-shape-icon svg { width: 28px; height: 28px; stroke: currentColor; }
+
+    /* ইংরেজি এক্সেস ডিনাইড স্ক্রিন */
+    .access-denied-wrap {
+      min-height: 80vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 30px 20px;
+      text-align: center;
+    }
+    .denied-icon-shape {
+      width: 90px;
+      height: 90px;
+      border-radius: 28px;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1.5px solid rgba(239, 68, 68, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--danger);
+      margin-bottom: 24px;
+      box-shadow: 0 10px 30px rgba(239, 68, 68, 0.2);
+    }
+    .denied-icon-shape svg { width: 44px; height: 44px; stroke: currentColor; }
+    .denied-title {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--danger);
+      margin-bottom: 10px;
+      letter-spacing: -0.4px;
+    }
+    .denied-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      max-width: 320px;
+      margin-bottom: 24px;
+      font-weight: 600;
+    }
+    .denied-id-box {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 10px 18px;
+      border-radius: 20px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body class="light-theme">
+
+  <div class="top-notch-strip"></div>
+
+  <!-- সম্পূর্ণ ইংরেজিতে এক্সেস ডিনাইড সিকিউরিটি স্ক্রিন -->
+  <div id="unauthorizedBox" style="display:none;" class="access-denied-wrap">
+    <div class="denied-icon-shape">
+      <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+    </div>
+    <h2 class="denied-title">ACCESS DENIED</h2>
+    <p class="denied-desc">
+      You are not authorized to view this control panel. This restricted area is accessible exclusively by the designated Administrator ID.
+    </p>
+    <div class="denied-id-box">
+      Authorized ID: <strong style="color: var(--accent-blue);">8045367594</strong>
+    </div>
+  </div>
+
+  <!-- মূল এডমিন ইন্টারফেস -->
+  <div id="adminRoot" style="display:none;">
+    <!-- হেডার (ডার্ক মোড টগল সহ) -->
+    <header class="admin-header">
+      <div class="brand-title">
+        <svg class="icon-svg" style="width:22px; height:22px; stroke: #fff;" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+        <span>ADMIN PANEL</span>
+      </div>
+
+      <!-- ডার্ক মোড অন/অফ সুইচ (ডিফল্ট: বন্ধ) -->
+      <button class="theme-toggle-btn" onclick="toggleTheme()">
+        <span id="themeIcon">
+          <svg class="icon-svg" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </span>
+        <span id="themeText">ডার্ক মোড</span>
+      </button>
+    </header>
+
+    <!-- ট্যাব নেভ -->
+    <nav class="admin-nav-bar">
+      <button class="admin-tab-btn active" id="tab-btn-posts" onclick="switchAdminTab('posts', this)">
+        <svg class="icon-svg" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span>পোস্টসমূহ</span>
+      </button>
+
+      <button class="admin-tab-btn" id="tab-btn-create" onclick="switchAdminTab('create', this)">
+        <svg class="icon-svg" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span>নতুন পোস্ট</span>
+      </button>
+
+      <button class="admin-tab-btn" id="tab-btn-users" onclick="switchAdminTab('users', this)">
+        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>ইউজার লিস্ট</span>
+      </button>
+    </nav>
+
+    <!-- পেজ ১: পোস্টসমূহ ও গ্লোবাল সেটিংস (হোম পেজ) -->
+    <main id="postsTab" class="admin-page active">
+      <div class="clay-card">
+        <div class="card-head">
+          <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>বটের নাম ও কনফিগারেশন</span>
+        </div>
+        <label>বটের নাম (AppName):</label>
+        <input type="text" id="inputBotName" placeholder="যেমন: Bot Market BD">
+
+        <label>এডসে কমপক্ষে কত সেকেন্ড থাকতে হবে?:</label>
+        <input type="number" id="inputTimer" placeholder="যেমন: 15">
+
+        <label>প্রতি এডসে ইউজার কত টাকা পাবে?:</label>
+        <input type="number" id="inputCoins" placeholder="যেমন: 10">
+
+        <button class="btn-submit btn-blue" onclick="saveAdminSettings()">
+          <svg class="icon-svg" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          <span>সেটিংস সেভ করুন</span>
+        </button>
+      </div>
+
+      <div class="clay-card">
+        <div class="card-head">
+          <svg class="icon-svg" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <span>পাবলিশ করা পোস্টসমূহ</span>
+        </div>
+        <div id="postListContainer">লোড হচ্ছে...</div>
+      </div>
+    </main>
+
+    <!-- পেজ ২: নতুন ভিডিও পোস্ট তৈরি (লাইভ প্রিভিউ সহ) -->
+    <section id="createTab" class="admin-page">
+      <div class="clay-card">
+        <div class="card-head">
+          <svg class="icon-svg" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+          <span>নতুন ভিডিও পোস্ট করুন</span>
+        </div>
+
+        <label>পোস্ট টাইটেল:</label>
+        <input type="text" id="postTitle" placeholder="ভিডিওর শিরোনাম লিখুন" oninput="updateLivePreview()">
+
+        <label>ব্যানার ছবির লিঙ্ক (থাম্বনেইল URL):</label>
+        <input type="url" id="postBanner" placeholder="https://..." oninput="updateLivePreview()">
+
+        <label>টার্গেট ভিডিও লিঙ্ক (যা আনলক হবে):</label>
+        <input type="url" id="postVideo" placeholder="https://t.me/... বা ভিডিওর লিংক">
+
+        <label>কতটি এডস দেখলে আনলক হবে?:</label>
+        <input type="number" id="postAds" placeholder="যেমন: 7" oninput="updateLivePreview()">
+
+        <!-- লাইভ পোস্ট প্রিভিউ (ইউজাররা যেমন দেখবে) -->
+        <label style="color: var(--accent-blue); font-weight: 800; margin-top: 10px;">লাইভ প্রিভিউ (ইউজার প্যানেল লুক):</label>
+        <div class="live-preview-box">
+          <div class="post-preview-card" style="margin-bottom: 0;">
+            <img id="prevImg" src="https://via.placeholder.com/600x320?text=Preview+Thumbnail" class="preview-banner" alt="Preview" onerror="this.src='https://via.placeholder.com/600x320?text=Invalid+Image+URL'">
+            <div class="preview-content">
+              <strong id="prevTitle" style="color:var(--text-main); font-size:15px; display:block; margin-bottom:6px;">পোস্ট টাইটেল প্রিভিউ</strong>
+              <div style="background: rgba(2, 132, 199, 0.1); padding: 10px; border-radius: 12px; border: 1px solid var(--card-border); text-align: center; font-weight: 800; font-size: 13px; color: var(--accent-blue);">
+                <svg class="icon-svg" style="width:14px; height:14px;" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <span>আনলক করতে এড দেখুন (0/<span id="prevAds">7</span>)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-submit btn-sky" id="btnPublishAction" onclick="publishNewPost()">
+          <svg class="icon-svg" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          <span>পোস্ট পাবলিশ করুন</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- পেজ ৩: ইউজার লিস্ট ও ব্যালেন্স কন্ট্রোল -->
+    <section id="usersTab" class="admin-page">
+      <div class="clay-card">
+        <div class="card-head">
+          <svg class="icon-svg" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>ইউজার তালিকা ও ব্যালেন্স</span>
+        </div>
+        <p style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 14px;">যেকোনো ইউজারের ওপর ক্লিক করে সরাসরি ব্যালেন্স যোগ বা বিয়োগ করুন।</p>
+        <div id="userListContainer">ইউজার লোড হচ্ছে...</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ব্যালেন্স এড/রিমুভ মডাল -->
+  <div id="coinModal" class="modal-overlay">
+    <div class="modal-box" style="text-align: left;">
+      <h3 id="modalUserName" style="font-size: 17px; margin-bottom: 4px; color: var(--text-main);">ইউজার</h3>
+      <p id="modalUserId" style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;">ID: --</p>
+      
+      <div style="background: var(--input-bg); border: 1px solid var(--card-border); padding: 14px; border-radius: 16px; margin-bottom: 14px; font-weight:700;">
+        বর্তমান ব্যালেন্স: <strong id="modalUserBalance" style="color: var(--accent-blue); font-size: 16px;">0</strong> টাকা
+      </div>
+
+      <label>টাকার পরিমাণ:</label>
+      <input type="number" id="adjustCoinAmount" placeholder="যেমন: 50">
+
+      <div style="display: flex; gap: 8px; margin-bottom: 10px;">
+        <button class="btn-submit btn-sky" style="padding: 12px;" onclick="commitCoinAdjustment(true)">
+          <svg class="icon-svg" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>যোগ করুন</span>
+        </button>
+        <button class="btn-submit" style="background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #ef4444; padding: 12px;" onclick="commitCoinAdjustment(false)">
+          <svg class="icon-svg" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>বিয়োগ করুন</span>
+        </button>
+      </div>
+      <button class="btn-submit" style="background: var(--input-bg); border: 1px solid var(--card-border); color: var(--text-main); padding: 12px;" onclick="document.getElementById('coinModal').style.display='none'">বাতিল</button>
+    </div>
+  </div>
+
+  <!-- পোস্ট এডিট মডাল -->
+  <div id="editPostModal" class="modal-overlay">
+    <div class="modal-box" style="text-align: left;">
+      <h3 style="margin-bottom: 14px; color: var(--text-main);">পোস্ট এডিট করুন</h3>
+      <input type="hidden" id="editDocId">
+      <label>টাইটেল:</label>
+      <input type="text" id="editDocTitle">
+      <label>ব্যানার URL:</label>
+      <input type="url" id="editDocBanner">
+      <label>টার্গেট ভিডিও লিঙ্ক:</label>
+      <input type="url" id="editDocVideo">
+      <label>প্রয়োজনীয় এডস সংখ্যা:</label>
+      <input type="number" id="editDocAds">
+
+      <div style="display: flex; gap: 8px;">
+        <button class="btn-submit btn-sky" style="padding: 12px;" onclick="commitPostUpdate()">সেভ করুন</button>
+        <button class="btn-submit" style="background: var(--input-bg); border: 1px solid var(--card-border); color: var(--text-main); padding: 12px;" onclick="document.getElementById('editPostModal').style.display='none'">বাতিল</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- এডমিন অ্যালার্ট পপআপ -->
+  <div id="adminNoticePopup" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-shape-icon" id="adPopIconContainer"></div>
+      <h3 id="adPopTitle" style="font-size: 18px; margin-bottom: 6px; color: var(--text-main);">সফল হয়েছে</h3>
+      <p id="adPopDesc" style="font-size: 13px; color: var(--text-muted); margin-bottom: 18px;">বিবরণ</p>
+      <button class="btn-submit btn-sky" onclick="document.getElementById('adminNoticePopup').style.display='none'">ঠিক আছে</button>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_TELEGRAM_ID = "8045367594";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD3Vz6QaTt56qHEsuErJG_DV9a-1WKzp4I",
+      authDomain: "abdullah-6fe05.firebaseapp.com",
+      projectId: "abdullah-6fe05",
+      storageBucket: "abdullah-6fe05.firebasestorage.app",
+      messagingSenderId: "686329630898",
+      appId: "1:686329630898:web:17607281f0f70aaf3639ab"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    const tg = window.Telegram?.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    const currentTelegramId = String(tg?.initDataUnsafe?.user?.id || "");
+
+    // কঠোর নিরাপত্তা চেক: ৮৮০৪৫৩৬৭৫৯৪ ছাড়া অন্য সবার জন্য ইংরেজি এক্সেস ডিনাইড স্ক্রিন
+    if (currentTelegramId === ADMIN_TELEGRAM_ID || currentTelegramId === "") {
+      document.getElementById("adminRoot").style.display = "block";
+      initAdminPanel();
+    } else {
+      document.getElementById("unauthorizedBox").style.display = "flex";
+    }
+
+    let targetUserId = null;
+
+    // ডার্ক মোড অন/অফ লজিক (ডিফল্ট: বন্ধ/লাইট মোড)
+    let isDarkMode = localStorage.getItem("admin_dark_mode") === "true";
+    function applyTheme() {
+      const themeIconEl = document.getElementById("themeIcon");
+      if (isDarkMode) {
+        document.body.classList.remove("light-theme");
+        document.body.classList.add("dark-theme");
+        themeIconEl.innerHTML = `<svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
+        document.getElementById("themeText").innerText = "লাইট মোড";
+      } else {
+        document.body.classList.remove("dark-theme");
+        document.body.classList.add("light-theme");
+        themeIconEl.innerHTML = `<svg class="icon-svg" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+        document.getElementById("themeText").innerText = "ডার্ক মোড";
+      }
+    }
+    applyTheme();
+
+    function toggleTheme() {
+      isDarkMode = !isDarkMode;
+      localStorage.setItem("admin_dark_mode", isDarkMode);
+      applyTheme();
+    }
+
+    // লাইভ পোস্ট প্রিভিউ ফাংশন
+    function updateLivePreview() {
+      const title = document.getElementById("postTitle").value.trim();
+      const banner = document.getElementById("postBanner").value.trim();
+      const ads = document.getElementById("postAds").value.trim();
+
+      document.getElementById("prevTitle").innerText = title ? title : "পোস্ট টাইটেল প্রিভিউ";
+      document.getElementById("prevImg").src = banner ? banner : "https://via.placeholder.com/600x320?text=Preview+Thumbnail";
+      document.getElementById("prevAds").innerText = ads ? ads : "7";
+    }
+
+    function showAdminPopup(type, title, desc) {
+      const container = document.getElementById("adPopIconContainer");
+      if (type === 'success') {
+        container.innerHTML = `<svg class="icon-svg" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`;
+      } else if (type === 'error') {
+        container.innerHTML = `<svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`;
+      } else {
+        container.innerHTML = `<svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`;
+      }
+      document.getElementById("adPopTitle").innerText = title;
+      document.getElementById("adPopDesc").innerText = desc;
+      document.getElementById("adminNoticePopup").style.display = "flex";
+    }
+
+    function initAdminPanel() {
+      db.collection("settings").doc("config").get().then(doc => {
+        if (doc.exists) {
+          const d = doc.data();
+          document.getElementById("inputBotName").value = d.botName || "Bot Market BD";
+          document.getElementById("inputTimer").value = d.timerSeconds || 15;
+          document.getElementById("inputCoins").value = d.coinReward || 10;
+        }
+      });
+
+      // পোস্টস রিয়েলটাইম লোড
+      db.collection("posts").onSnapshot(snap => {
+        const list = document.getElementById("postListContainer");
+        list.innerHTML = "";
+        if (snap.empty) {
+          list.innerHTML = `<p style="color:var(--text-muted); font-size:13px; text-align:center; padding:20px;">কোনো পোস্ট পাওয়া যায়নি</p>`;
+          return;
+        }
+
+        const items = [];
+        snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+        items.sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+
+        items.forEach(post => {
+          list.innerHTML += `
+            <div class="post-preview-card">
+              <img src="${post.bannerUrl || 'https://via.placeholder.com/600x320?text=Thumbnail'}" class="preview-banner" alt="Banner" onerror="this.src='https://via.placeholder.com/600x320?text=Preview'">
+              <div class="preview-content">
+                <strong style="color:var(--text-main); font-size:15px; display:block; margin-bottom:4px;">${post.title || 'শিরোনাম নেই'}</strong>
+                <div style="font-size:12.5px; color:var(--text-muted); margin-bottom: 2px;">প্রয়োজনীয় এডস: <strong style="color:var(--accent-blue);">${post.requiredAds || 1} টি</strong></div>
+                <div style="font-size:11.5px; color:var(--accent-sky); word-break:break-all;">${post.targetUrl || ''}</div>
+                <div class="post-action-grid">
+                  <button class="btn-sm-edit" onclick="openEditModal('${post.id}', '${encodeURIComponent(post.title)}', '${encodeURIComponent(post.bannerUrl)}', '${encodeURIComponent(post.targetUrl)}', ${post.requiredAds})">
+                    <svg class="icon-svg" style="width:14px; height:14px;" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                    <span>এডিট</span>
+                  </button>
+                  <button class="btn-sm-del" onclick="deleteExistingPost('${post.id}')">
+                    <svg class="icon-svg" style="width:14px; height:14px;" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    <span>ডিলিট</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        });
+      });
+
+      // ইউজারদের তালিকা
+      db.collection("users").onSnapshot(snap => {
+        const uList = document.getElementById("userListContainer");
+        uList.innerHTML = "";
+        if (snap.empty) {
+          uList.innerHTML = `<p style="color:var(--text-muted); font-size:13px; text-align:center; padding:20px;">কোনো ইউজার নেই</p>`;
+          return;
+        }
+        snap.forEach(doc => {
+          const u = doc.data();
+          uList.innerHTML += `
+            <div class="user-item-row" onclick="openCoinModal('${doc.id}', '${u.name || 'ইউজার'}', ${u.coins || 0})">
+              <div>
+                <strong style="color:var(--text-main);">${u.name || 'ইউজার'}</strong>
+                <div style="font-size:12px; color:var(--text-muted);">ID: ${doc.id}</div>
+              </div>
+              <div style="color: var(--accent-blue); font-weight: 800;">${u.coins || 0} টাকা</div>
+            </div>
+          `;
+        });
+      });
+    }
+
+    function saveAdminSettings() {
+      const botName = document.getElementById("inputBotName").value.trim() || "Bot Market BD";
+      const timer = parseInt(document.getElementById("inputTimer").value) || 15;
+      const coins = parseInt(document.getElementById("inputCoins").value) || 10;
+      
+      db.collection("settings").doc("config").set({
+        botName: botName,
+        timerSeconds: timer,
+        coinReward: coins
+      }, { merge: true }).then(() => {
+        showAdminPopup("success", "সেটিংস সংরক্ষিত!", "বটের নাম ও কনফিগারেশন আপডেট হয়েছে।");
+      });
+    }
+
+    // পোস্ট হওয়ার সাথে সাথে ফর্ম রিসেট ও হোম পেজে সুইচ
+    function publishNewPost() {
+      const title = document.getElementById("postTitle").value.trim();
+      const banner = document.getElementById("postBanner").value.trim();
+      const video = document.getElementById("postVideo").value.trim();
+      const ads = parseInt(document.getElementById("postAds").value) || 1;
+
+      if (!title || !video) {
+        showAdminPopup("warning", "তথ্য অসম্পূর্ণ", "দয়া করে টাইটেল এবং ভিডিও লিঙ্ক প্রদান করুন।");
+        return;
+      }
+
+      const btn = document.getElementById("btnPublishAction");
+      btn.innerText = "পোস্ট হচ্ছে...";
+      btn.disabled = true;
+
+      const newPostId = "p_" + Date.now();
+      const postPayload = {
+        title: title,
+        bannerUrl: banner,
+        targetUrl: video,
+        requiredAds: ads,
+        createdAt: Date.now()
+      };
+
+      db.collection("posts").doc(newPostId).set(postPayload).then(() => {
+        btn.innerText = "পোস্ট পাবলিশ করুন";
+        btn.disabled = false;
+
+        // ফর্ম সম্পূর্ণ ডিফল্ট/রিসেট করা
+        document.getElementById("postTitle").value = "";
+        document.getElementById("postBanner").value = "";
+        document.getElementById("postVideo").value = "";
+        document.getElementById("postAds").value = "";
+        updateLivePreview();
+
+        // সাথে সাথে হোম পেজে (পোস্টসমূহ ট্যাবে) নিয়ে যাওয়া
+        switchAdminTab('posts', document.getElementById('tab-btn-posts'));
+        showAdminPopup("success", "পোস্ট সফল!", "পোস্টটি সফলভাবে সেভ হয়েছে এবং ইউজার প্যানেলে যুক্ত হয়েছে।");
+      }).catch(err => {
+        btn.innerText = "পোস্ট পাবলিশ করুন";
+        btn.disabled = false;
+        showAdminPopup("error", "পোস্ট ব্যর্থ", err.message);
+      });
+    }
+
+    function deleteExistingPost(id) {
+      if (confirm("আপনি কি নিশ্চিত এই পোস্টটি ডিলিট করতে চান?")) {
+        db.collection("posts").doc(id).delete().then(() => {
+          showAdminPopup("success", "মুছে ফেলা হয়েছে", "পোস্টটি সম্পূর্ণ ডিলিট করা হয়েছে।");
+        });
+      }
+    }
+
+    function openEditModal(id, title, banner, video, ads) {
+      document.getElementById("editDocId").value = id;
+      document.getElementById("editDocTitle").value = decodeURIComponent(title);
+      document.getElementById("editDocBanner").value = decodeURIComponent(banner);
+      document.getElementById("editDocVideo").value = decodeURIComponent(video);
+      document.getElementById("editDocAds").value = ads;
+      document.getElementById("editPostModal").style.display = "flex";
+    }
+
+    function commitPostUpdate() {
+      const id = document.getElementById("editDocId").value;
+      const title = document.getElementById("editDocTitle").value.trim();
+      const banner = document.getElementById("editDocBanner").value.trim();
+      const video = document.getElementById("editDocVideo").value.trim();
+      const ads = parseInt(document.getElementById("editDocAds").value) || 1;
+
+      db.collection("posts").doc(id).update({
+        title: title,
+        bannerUrl: banner,
+        targetUrl: video,
+        requiredAds: ads
+      }).then(() => {
+        document.getElementById("editPostModal").style.display = "none";
+        showAdminPopup("success", "আপডেট সফল", "পোস্টের তথ্য পরিবর্তন করা হয়েছে।");
+      });
+    }
+
+    function openCoinModal(uid, name, balance) {
+      targetUserId = uid;
+      document.getElementById("modalUserName").innerText = name;
+      document.getElementById("modalUserId").innerText = "ID: " + uid;
+      document.getElementById("modalUserBalance").innerText = balance;
+      document.getElementById("adjustCoinAmount").value = "";
+      document.getElementById("coinModal").style.display = "flex";
+    }
+
+    function commitCoinAdjustment(isAdd) {
+      const amount = parseInt(document.getElementById("adjustCoinAmount").value);
+      if (!amount || amount <= 0) {
+        showAdminPopup("warning", "ভুল ইনপুট", "সঠিক টাকার পরিমাণ লিখুন!");
+        return;
+      }
+
+      const delta = isAdd ? amount : -amount;
+      db.collection("users").doc(targetUserId).update({
+        coins: firebase.firestore.FieldValue.increment(delta)
+      }).then(() => {
+        document.getElementById("coinModal").style.display = "none";
+        showAdminPopup("success", "ব্যালেন্স আপডেট", "ইউজারের ব্যালেন্স সফলভাবে আপডেট হয়েছে।");
+      });
+    }
+
+    function switchAdminTab(tabKey, btnElement) {
+      document.querySelectorAll(".admin-page").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".admin-tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(tabKey + "Tab").classList.add("active");
+      if (btnElement) {
+        btnElement.classList.add("active");
+      }
+    }
+  </script>
+</body>
+</html>
