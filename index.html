@@ -8,10 +8,6 @@
   <!-- Telegram WebApp SDK -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
-  <!-- Firebase SDKs (Realtime Database Compat) -->
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&family=Hind+Siliguri:wght@500;600;700;800&display=swap');
 
@@ -211,7 +207,7 @@
 
   <div class="top-notch-strip"></div>
 
-  <!-- Access Denied -->
+  <!-- ইংরেজি সিকিউরিটি এক্সেস ডিনাইড স্ক্রিন -->
   <div id="unauthorizedBox" style="display:none;" class="access-denied-wrap">
     <div class="denied-icon-shape">
       <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
@@ -225,7 +221,7 @@
     </div>
   </div>
 
-  <!-- Admin Interface -->
+  <!-- মূল এডমিন ইন্টারফেস -->
   <div id="adminRoot" style="display:none;">
     <header class="admin-header">
       <div class="brand-title">
@@ -274,7 +270,7 @@
         <label>প্রতি এডসে ইউজার কত টাকা পাবে?:</label>
         <input type="number" id="inputCoins" placeholder="যেমন: 10">
 
-        <button class="btn-submit btn-blue" onclick="saveAdminSettings()">
+        <button class="btn-submit btn-blue" id="btnSaveConfig" onclick="saveAdminSettings()">
           <svg class="icon-svg" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
           <span>সেটিংস সেভ করুন</span>
         </button>
@@ -334,7 +330,7 @@
     <section id="usersTab" class="admin-page">
       <div class="clay-card">
         <div class="card-head">
-          <svg class="icon-svg" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+          <svg class="icon-svg" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           <span>ইউজার তালিকা ও ব্যালেন্স</span>
         </div>
         <p style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 14px;">যেকোনো ইউজারের ওপর ক্লিক করে সরাসরি ব্যালেন্স যোগ বা বিয়োগ করুন।</p>
@@ -403,19 +399,8 @@
 
   <script>
     const ADMIN_TELEGRAM_ID = "8045367594";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyD3Vz6QaTt56qHEsuErJG_DV9a-1WKzp4I",
-      authDomain: "abdullah-6fe05.firebaseapp.com",
-      databaseURL: "https://abdullah-6fe05-default-rtdb.firebaseio.com",
-      projectId: "abdullah-6fe05",
-      storageBucket: "abdullah-6fe05.firebasestorage.app",
-      messagingSenderId: "686329630898",
-      appId: "1:686329630898:web:17607281f0f70aaf3639ab"
-    };
-
-    firebase.initializeApp(firebaseConfig);
-    const rtdb = firebase.database();
+    // সরাসরি Realtime Database REST API URL (কোনো SDK হ্যাং হওয়ার সুযোগ নেই)
+    const DB_BASE_URL = "https://abdullah-6fe05-default-rtdb.firebaseio.com";
 
     const tg = window.Telegram?.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
@@ -479,28 +464,48 @@
       document.getElementById("adminNoticePopup").style.display = "flex";
     }
 
+    // REST API দিয়ে ডেটা রিড ও সিঙ্ক
     function initAdminPanel() {
-      rtdb.ref("settings/config").on("value", snapshot => {
-        if (snapshot.exists()) {
-          const d = snapshot.val();
+      loadSettings();
+      loadPosts();
+      loadUsers();
+      // প্রতি ১০ সেকেন্ড পর অটো-রিফ্রেশ
+      setInterval(() => {
+        loadPosts();
+        loadUsers();
+      }, 10000);
+    }
+
+    async function loadSettings() {
+      try {
+        const res = await fetch(`${DB_BASE_URL}/settings/config.json`);
+        const d = await res.json();
+        if (d) {
           document.getElementById("inputBotName").value = d.botName || "Bot Market BD";
           document.getElementById("inputTimer").value = d.timerSeconds || 15;
           document.getElementById("inputCoins").value = d.coinReward || 10;
         }
-      });
+      } catch (e) {
+        console.error("Config load error", e);
+      }
+    }
 
-      rtdb.ref("posts").on("value", snapshot => {
+    async function loadPosts() {
+      try {
+        const res = await fetch(`${DB_BASE_URL}/posts.json`);
+        const data = await res.json();
         const list = document.getElementById("postListContainer");
         list.innerHTML = "";
-        if (!snapshot.exists()) {
+
+        if (!data) {
           list.innerHTML = `<p style="color:var(--text-muted); font-size:13px; text-align:center; padding:20px;">কোনো পোস্ট পাওয়া যায়নি</p>`;
           return;
         }
 
         const items = [];
-        snapshot.forEach(child => {
-          items.push({ id: child.key, ...child.val() });
-        });
+        for (let key in data) {
+          items.push({ id: key, ...data[key] });
+        }
         items.sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
 
         items.forEach(post => {
@@ -525,46 +530,69 @@
             </div>
           `;
         });
-      });
+      } catch (e) {
+        console.error("Posts load error", e);
+      }
+    }
 
-      rtdb.ref("users").on("value", snapshot => {
+    async function loadUsers() {
+      try {
+        const res = await fetch(`${DB_BASE_URL}/users.json`);
+        const data = await res.json();
         const uList = document.getElementById("userListContainer");
         uList.innerHTML = "";
-        if (!snapshot.exists()) {
+
+        if (!data) {
           uList.innerHTML = `<p style="color:var(--text-muted); font-size:13px; text-align:center; padding:20px;">কোনো ইউজার নেই</p>`;
           return;
         }
-        snapshot.forEach(child => {
-          const u = child.val();
+
+        for (let uid in data) {
+          const u = data[uid];
           uList.innerHTML += `
-            <div class="user-item-row" onclick="openCoinModal('${child.key}', '${u.name || 'ইউজার'}', ${u.coins || 0})">
+            <div class="user-item-row" onclick="openCoinModal('${uid}', '${u.name || 'ইউজার'}', ${u.coins || 0})">
               <div>
                 <strong style="color:var(--text-main);">${u.name || 'ইউজার'}</strong>
-                <div style="font-size:12px; color:var(--text-muted);">ID: ${child.key}</div>
+                <div style="font-size:12px; color:var(--text-muted);">ID: ${uid}</div>
               </div>
               <div style="color: var(--accent-blue); font-weight: 800;">${u.coins || 0} টাকা</div>
             </div>
           `;
-        });
-      });
+        }
+      } catch (e) {
+        console.error("Users load error", e);
+      }
     }
 
-    function saveAdminSettings() {
+    async function saveAdminSettings() {
       const botName = document.getElementById("inputBotName").value.trim() || "Bot Market BD";
       const timer = parseInt(document.getElementById("inputTimer").value) || 15;
       const coins = parseInt(document.getElementById("inputCoins").value) || 10;
       
-      rtdb.ref("settings/config").update({
+      const payload = {
         botName: botName,
         timerSeconds: timer,
         coinReward: coins
-      }).then(() => {
-        showAdminPopup("success", "সেটিংস সংরক্ষিত!", "বটের নাম ও কনফিগারেশন আপডেট হয়েছে।");
-      });
+      };
+
+      try {
+        const res = await fetch(`${DB_BASE_URL}/settings/config.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          showAdminPopup("success", "সেটিংস সংরক্ষিত!", "বটের নাম ও কনফিগারেশন আপডেট হয়েছে।");
+        } else {
+          showAdminPopup("error", "ত্রুটি", "Rules চেক করুন! Data save rejected.");
+        }
+      } catch (err) {
+        showAdminPopup("error", "নেটওয়ার্ক ত্রুটি", err.message);
+      }
     }
 
-    // পোস্ট তৈরি এবং সরাসরি হোম পেজে রিডাইরেক্ট
-    function publishNewPost() {
+    // পোস্ট তৈরি - ১০০% ইনস্ট্যান্ট REST API
+    async function publishNewPost() {
       const title = document.getElementById("postTitle").value.trim();
       const banner = document.getElementById("postBanner").value.trim();
       const video = document.getElementById("postVideo").value.trim();
@@ -588,30 +616,45 @@
         createdAt: Date.now()
       };
 
-      rtdb.ref("posts/" + newPostId).set(postPayload).then(() => {
+      try {
+        const res = await fetch(`${DB_BASE_URL}/posts/${newPostId}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(postPayload)
+        });
+
         btn.innerText = "পোস্ট পাবলিশ করুন";
         btn.disabled = false;
 
-        document.getElementById("postTitle").value = "";
-        document.getElementById("postBanner").value = "";
-        document.getElementById("postVideo").value = "";
-        document.getElementById("postAds").value = "";
-        updateLivePreview();
+        if (res.ok) {
+          document.getElementById("postTitle").value = "";
+          document.getElementById("postBanner").value = "";
+          document.getElementById("postVideo").value = "";
+          document.getElementById("postAds").value = "";
+          updateLivePreview();
 
-        switchAdminTab('posts', document.getElementById('tab-btn-posts'));
-        showAdminPopup("success", "পোস্ট সফল!", "পোস্টটি সফলভাবে সেভ হয়েছে এবং ইউজার প্যানেলে যুক্ত হয়েছে।");
-      }).catch(err => {
+          switchAdminTab('posts', document.getElementById('tab-btn-posts'));
+          showAdminPopup("success", "পোস্ট সফল!", "পোস্টটি সরাসরি ডাটাবেজে সেভ হয়েছে এবং হোম পেজে যোগ হয়েছে।");
+          loadPosts();
+        } else {
+          showAdminPopup("error", "পোস্ট ব্যর্থ", "Firebase Realtime Database Rules এ .read ও .write: true করা নেই!");
+        }
+      } catch (err) {
         btn.innerText = "পোস্ট পাবলিশ করুন";
         btn.disabled = false;
         showAdminPopup("error", "পোস্ট ব্যর্থ", err.message);
-      });
+      }
     }
 
-    function deleteExistingPost(id) {
+    async function deleteExistingPost(id) {
       if (confirm("আপনি কি নিশ্চিত এই পোস্টটি ডিলিট করতে চান?")) {
-        rtdb.ref("posts/" + id).remove().then(() => {
+        try {
+          await fetch(`${DB_BASE_URL}/posts/${id}.json`, { method: "DELETE" });
           showAdminPopup("success", "মুছে ফেলা হয়েছে", "পোস্টটি সম্পূর্ণ ডিলিট করা হয়েছে।");
-        });
+          loadPosts();
+        } catch (e) {
+          alert("Error: " + e.message);
+        }
       }
     }
 
@@ -624,22 +667,32 @@
       document.getElementById("editPostModal").style.display = "flex";
     }
 
-    function commitPostUpdate() {
+    async function commitPostUpdate() {
       const id = document.getElementById("editDocId").value;
       const title = document.getElementById("editDocTitle").value.trim();
       const banner = document.getElementById("editDocBanner").value.trim();
       const video = document.getElementById("editDocVideo").value.trim();
       const ads = parseInt(document.getElementById("editDocAds").value) || 1;
 
-      rtdb.ref("posts/" + id).update({
+      const updateData = {
         title: title,
         bannerUrl: banner,
         targetUrl: video,
         requiredAds: ads
-      }).then(() => {
+      };
+
+      try {
+        await fetch(`${DB_BASE_URL}/posts/${id}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(updateData)
+        });
         document.getElementById("editPostModal").style.display = "none";
         showAdminPopup("success", "আপডেট সফল", "পোস্টের তথ্য পরিবর্তন করা হয়েছে।");
-      });
+        loadPosts();
+      } catch (e) {
+        alert("Update Error: " + e.message);
+      }
     }
 
     function openCoinModal(uid, name, balance) {
@@ -651,18 +704,28 @@
       document.getElementById("coinModal").style.display = "flex";
     }
 
-    function commitCoinAdjustment(isAdd) {
+    async function commitCoinAdjustment(isAdd) {
       const amount = parseInt(document.getElementById("adjustCoinAmount").value);
       if (!amount || amount <= 0) {
         showAdminPopup("warning", "ভুল ইনপুট", "সঠিক টাকার পরিমাণ লিখুন!");
         return;
       }
 
-      const delta = isAdd ? amount : -amount;
-      rtdb.ref("users/" + targetUserId + "/coins").transaction(c => (c || 0) + delta).then(() => {
+      const currentBal = parseInt(document.getElementById("modalUserBalance").innerText) || 0;
+      const newBal = isAdd ? (currentBal + amount) : Math.max(0, currentBal - amount);
+
+      try {
+        await fetch(`${DB_BASE_URL}/users/${targetUserId}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ coins: newBal })
+        });
         document.getElementById("coinModal").style.display = "none";
         showAdminPopup("success", "ব্যালেন্স আপডেট", "ইউজারের ব্যালেন্স সফলভাবে আপডেট হয়েছে।");
-      });
+        loadUsers();
+      } catch (e) {
+        alert("Coin Update Error: " + e.message);
+      }
     }
 
     function switchAdminTab(tabKey, btnElement) {
