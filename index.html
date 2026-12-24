@@ -8,9 +8,9 @@
   <!-- Telegram WebApp SDK -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
-  <!-- Firebase SDKs -->
+  <!-- Firebase SDKs (Realtime Database Compat) -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&family=Hind+Siliguri:wght@500;600;700;800&display=swap');
@@ -22,7 +22,6 @@
       --danger: #ef4444;
     }
 
-    /* ডিফল্ট লাইট থিম */
     body.light-theme {
       --bg: #f1f6fd;
       --card-bg: #ffffff;
@@ -38,7 +37,6 @@
       --shape-color: #0284c7;
     }
 
-    /* ডার্ক থিম */
     body.dark-theme {
       --bg: #070f1e;
       --card-bg: #0d192e;
@@ -71,157 +69,72 @@
     }
 
     .icon-svg {
-      width: 18px;
-      height: 18px;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 2.2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      display: inline-block;
-      vertical-align: middle;
+      width: 18px; height: 18px; fill: none; stroke: currentColor;
+      stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
+      display: inline-block; vertical-align: middle;
     }
 
     .top-notch-strip {
       height: 6px;
       background: linear-gradient(90deg, #38bdf8, #0284c7, #1d4ed8);
-      position: sticky;
-      top: 0;
-      z-index: 100;
+      position: sticky; top: 0; z-index: 100;
     }
 
-    /* হেডার */
     .admin-header {
-      background: var(--header-bg);
-      padding: 16px 20px;
-      border-radius: 0 0 24px 24px;
-      box-shadow: 0 14px 30px rgba(2, 132, 199, 0.25);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      position: sticky;
-      top: 6px;
-      z-index: 90;
-      border-bottom: 1px solid var(--card-border);
+      background: var(--header-bg); padding: 16px 20px;
+      border-radius: 0 0 24px 24px; box-shadow: 0 14px 30px rgba(2, 132, 199, 0.25);
+      display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 6px; z-index: 90; border-bottom: 1px solid var(--card-border);
     }
-    .brand-title {
-      font-size: 18px;
-      font-weight: 900;
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .brand-title { font-size: 18px; font-weight: 900; color: #ffffff; display: flex; align-items: center; gap: 8px; }
 
-    /* ডার্ক মোড অন/অফ সুইচ */
     .theme-toggle-btn {
-      background: rgba(255, 255, 255, 0.18);
-      backdrop-filter: blur(10px);
-      padding: 6px 14px;
-      border-radius: 25px;
-      font-size: 12px;
-      font-weight: 800;
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      cursor: pointer;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-      transition: transform 0.15s;
+      background: rgba(255, 255, 255, 0.18); backdrop-filter: blur(10px);
+      padding: 6px 14px; border-radius: 25px; font-size: 12px; font-weight: 800;
+      color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.35);
+      display: flex; align-items: center; gap: 7px; cursor: pointer;
     }
     .theme-toggle-btn:active { transform: scale(0.95); }
     .theme-toggle-btn svg { width: 14px; height: 14px; stroke: #ffffff; }
 
-    /* ট্যাব নেভিগেশন */
     .admin-nav-bar {
-      background: var(--nav-bg);
-      backdrop-filter: blur(14px);
-      display: flex;
-      border-bottom: 1px solid var(--card-border);
-      position: sticky;
-      top: 68px;
-      z-index: 80;
+      background: var(--nav-bg); backdrop-filter: blur(14px);
+      display: flex; border-bottom: 1px solid var(--card-border);
+      position: sticky; top: 68px; z-index: 80;
     }
     .admin-tab-btn {
-      flex: 1;
-      padding: 14px 6px;
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-weight: 800;
-      font-size: 12.5px;
-      cursor: pointer;
-      text-align: center;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: all 0.2s;
+      flex: 1; padding: 14px 6px; border: none; background: transparent;
+      color: var(--text-muted); font-weight: 800; font-size: 12.5px;
+      cursor: pointer; text-align: center; display: flex; align-items: center;
+      justify-content: center; gap: 6px;
     }
-    .admin-tab-btn.active {
-      color: var(--accent-blue);
-      border-bottom: 3px solid var(--accent-blue);
-    }
-    body.dark-theme .admin-tab-btn.active {
-      color: var(--accent-sky);
-      border-bottom-color: var(--accent-sky);
-      background: rgba(56, 189, 248, 0.05);
-    }
+    .admin-tab-btn.active { color: var(--accent-blue); border-bottom: 3px solid var(--accent-blue); }
+    body.dark-theme .admin-tab-btn.active { color: var(--accent-sky); border-bottom-color: var(--accent-sky); }
 
     .admin-page { display: none; padding: 18px 16px; animation: tabFade 0.2s ease-out; }
     .admin-page.active { display: block; }
     @keyframes tabFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
     .clay-card {
-      background: var(--card-bg);
-      border-radius: 26px;
-      padding: 20px;
-      margin-bottom: 16px;
-      box-shadow: var(--shadow-premium);
-      border: 1px solid var(--card-border);
+      background: var(--card-bg); border-radius: 26px; padding: 20px;
+      margin-bottom: 16px; box-shadow: var(--shadow-premium); border: 1px solid var(--card-border);
     }
-    .card-head {
-      font-size: 16px;
-      color: var(--text-main);
-      margin-bottom: 14px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .card-head { font-size: 16px; color: var(--text-main); margin-bottom: 14px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
     .card-head svg { color: var(--accent-blue); }
     body.dark-theme .card-head svg { color: var(--accent-sky); }
 
     label { font-size: 12.5px; color: var(--text-muted); display: block; margin-bottom: 6px; font-weight: 700; }
     input {
-      width: 100%;
-      padding: 13px 15px;
-      background: var(--input-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 14px;
-      color: var(--text-main);
-      margin-bottom: 14px;
-      font-size: 14px;
-      outline: none;
-      font-weight: 600;
+      width: 100%; padding: 13px 15px; background: var(--input-bg);
+      border: 1px solid var(--card-border); border-radius: 14px;
+      color: var(--text-main); margin-bottom: 14px; font-size: 14px; outline: none; font-weight: 600;
     }
     input:focus { border-color: var(--accent-sky); }
 
     .btn-submit {
-      width: 100%;
-      padding: 14px;
-      border: none;
-      border-radius: 16px;
-      font-weight: 800;
-      font-size: 14.5px;
-      cursor: pointer;
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: transform 0.15s;
+      width: 100%; padding: 14px; border: none; border-radius: 16px;
+      font-weight: 800; font-size: 14.5px; cursor: pointer; color: #ffffff;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
     }
     .btn-submit:active { transform: scale(0.98); }
     .btn-blue {
@@ -229,168 +142,76 @@
       box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.3), 0 6px 18px rgba(2, 132, 199, 0.35);
     }
     .btn-sky {
-      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
-      color: #070f1e;
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%); color: #070f1e;
       box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.5), 0 6px 18px rgba(56, 189, 248, 0.35);
     }
 
-    /* পোস্ট প্রিভিউ কার্ড */
     .post-preview-card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 20px;
-      overflow: hidden;
-      margin-bottom: 16px;
-      box-shadow: var(--shadow-premium);
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 20px; overflow: hidden; margin-bottom: 16px; box-shadow: var(--shadow-premium);
     }
-    .preview-banner {
-      width: 100%;
-      height: 160px;
-      object-fit: cover;
-      background: #000;
-      display: block;
-    }
+    .preview-banner { width: 100%; height: 160px; object-fit: cover; background: #000; display: block; }
     .preview-content { padding: 14px 16px; }
     .post-action-grid { display: flex; gap: 8px; margin-top: 12px; }
     .btn-sm-edit {
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      color: var(--accent-blue);
-      padding: 10px;
-      border-radius: 12px;
-      flex: 1;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent-blue); padding: 10px; border-radius: 12px; flex: 1; font-weight: 800;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
     }
     body.dark-theme .btn-sm-edit { color: var(--accent-sky); }
     .btn-sm-del {
-      background: rgba(239, 68, 68, 0.12);
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      color: #ef4444;
-      padding: 10px;
-      border-radius: 12px;
-      flex: 1;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+      background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #ef4444; padding: 10px; border-radius: 12px; flex: 1; font-weight: 800;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
     }
 
-    /* লাইভ প্রিভিউ কার্ড (ক্রিয়েট পোস্ট পেজে) */
     .live-preview-box {
-      border: 2px dashed var(--accent-sky);
-      border-radius: 24px;
-      padding: 14px;
-      margin-bottom: 18px;
-      background: var(--input-bg);
+      border: 2px dashed var(--accent-sky); border-radius: 24px; padding: 14px; margin-bottom: 18px; background: var(--input-bg);
     }
 
-    /* ইউজার আইটেম */
     .user-item-row {
-      background: var(--input-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 18px;
-      padding: 14px 18px;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
+      background: var(--input-bg); border: 1px solid var(--card-border);
+      border-radius: 18px; padding: 14px 18px; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center; cursor: pointer;
     }
 
-    /* মডাল ও পপআপ */
     .modal-overlay {
       position: fixed; inset: 0; background: rgba(3, 7, 18, 0.82);
       display: none; align-items: center; justify-content: center; z-index: 200;
       padding: 16px; backdrop-filter: blur(8px);
     }
     .modal-box {
-      background: var(--modal-bg);
-      border-radius: 28px;
-      padding: 24px;
-      width: 100%;
-      max-width: 360px;
-      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
-      border: 1px solid var(--card-border);
-      text-align: center;
-      animation: zoomIn 0.2s ease-out;
+      background: var(--modal-bg); border-radius: 28px; padding: 24px;
+      width: 100%; max-width: 360px; box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+      border: 1px solid var(--card-border); text-align: center;
     }
-    @keyframes zoomIn { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-
     .modal-shape-icon {
-      width: 60px;
-      height: 60px;
-      border-radius: 50%;
-      background: var(--shape-fill);
-      border: 1.5px solid var(--card-border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0 auto 14px;
-      color: var(--shape-color);
+      width: 60px; height: 60px; border-radius: 50%; background: var(--shape-fill);
+      border: 1.5px solid var(--card-border); display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 14px; color: var(--shape-color);
     }
     .modal-shape-icon svg { width: 28px; height: 28px; stroke: currentColor; }
 
-    /* ইংরেজি এক্সেস ডিনাইড স্ক্রিন */
     .access-denied-wrap {
-      min-height: 80vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 30px 20px;
-      text-align: center;
+      min-height: 80vh; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; padding: 30px 20px; text-align: center;
     }
     .denied-icon-shape {
-      width: 90px;
-      height: 90px;
-      border-radius: 28px;
-      background: rgba(239, 68, 68, 0.12);
-      border: 1.5px solid rgba(239, 68, 68, 0.35);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--danger);
-      margin-bottom: 24px;
-      box-shadow: 0 10px 30px rgba(239, 68, 68, 0.2);
+      width: 90px; height: 90px; border-radius: 28px; background: rgba(239, 68, 68, 0.12);
+      border: 1.5px solid rgba(239, 68, 68, 0.35); display: flex; align-items: center;
+      justify-content: center; color: var(--danger); margin-bottom: 24px;
     }
     .denied-icon-shape svg { width: 44px; height: 44px; stroke: currentColor; }
-    .denied-title {
-      font-size: 22px;
-      font-weight: 900;
-      color: var(--danger);
-      margin-bottom: 10px;
-      letter-spacing: -0.4px;
-    }
-    .denied-desc {
-      font-size: 14px;
-      color: var(--text-muted);
-      line-height: 1.6;
-      max-width: 320px;
-      margin-bottom: 24px;
-      font-weight: 600;
-    }
-    .denied-id-box {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      padding: 10px 18px;
-      border-radius: 20px;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
+    .denied-title { font-size: 22px; font-weight: 900; color: var(--danger); margin-bottom: 10px; }
+    .denied-desc { font-size: 14px; color: var(--text-muted); line-height: 1.6; max-width: 320px; margin-bottom: 24px; font-weight: 600; }
+    .denied-id-box { background: var(--card-bg); border: 1px solid var(--card-border); padding: 10px 18px; border-radius: 20px; font-size: 12px; color: var(--text-muted); }
   </style>
 </head>
 <body class="light-theme">
 
   <div class="top-notch-strip"></div>
 
-  <!-- সম্পূর্ণ ইংরেজিতে এক্সেস ডিনাইড সিকিউরিটি স্ক্রিন -->
+  <!-- Access Denied -->
   <div id="unauthorizedBox" style="display:none;" class="access-denied-wrap">
     <div class="denied-icon-shape">
       <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
@@ -404,16 +225,14 @@
     </div>
   </div>
 
-  <!-- মূল এডমিন ইন্টারফেস -->
+  <!-- Admin Interface -->
   <div id="adminRoot" style="display:none;">
-    <!-- হেডার (ডার্ক মোড টগল সহ) -->
     <header class="admin-header">
       <div class="brand-title">
         <svg class="icon-svg" style="width:22px; height:22px; stroke: #fff;" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
         <span>ADMIN PANEL</span>
       </div>
 
-      <!-- ডার্ক মোড অন/অফ সুইচ (ডিফল্ট: বন্ধ) -->
       <button class="theme-toggle-btn" onclick="toggleTheme()">
         <span id="themeIcon">
           <svg class="icon-svg" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -422,7 +241,6 @@
       </button>
     </header>
 
-    <!-- ট্যাব নেভ -->
     <nav class="admin-nav-bar">
       <button class="admin-tab-btn active" id="tab-btn-posts" onclick="switchAdminTab('posts', this)">
         <svg class="icon-svg" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
@@ -440,7 +258,7 @@
       </button>
     </nav>
 
-    <!-- পেজ ১: পোস্টসমূহ ও গ্লোবাল সেটিংস (হোম পেজ) -->
+    <!-- পেজ ১: পোস্টসমূহ ও সেটিংস -->
     <main id="postsTab" class="admin-page active">
       <div class="clay-card">
         <div class="card-head">
@@ -471,7 +289,7 @@
       </div>
     </main>
 
-    <!-- পেজ ২: নতুন ভিডিও পোস্ট তৈরি (লাইভ প্রিভিউ সহ) -->
+    <!-- পেজ ২: নতুন ভিডিও পোস্ট -->
     <section id="createTab" class="admin-page">
       <div class="clay-card">
         <div class="card-head">
@@ -491,7 +309,6 @@
         <label>কতটি এডস দেখলে আনলক হবে?:</label>
         <input type="number" id="postAds" placeholder="যেমন: 7" oninput="updateLivePreview()">
 
-        <!-- লাইভ পোস্ট প্রিভিউ (ইউজাররা যেমন দেখবে) -->
         <label style="color: var(--accent-blue); font-weight: 800; margin-top: 10px;">লাইভ প্রিভিউ (ইউজার প্যানেল লুক):</label>
         <div class="live-preview-box">
           <div class="post-preview-card" style="margin-bottom: 0;">
@@ -513,11 +330,11 @@
       </div>
     </section>
 
-    <!-- পেজ ৩: ইউজার লিস্ট ও ব্যালেন্স কন্ট্রোল -->
+    <!-- পেজ ৩: ইউজার লিস্ট -->
     <section id="usersTab" class="admin-page">
       <div class="clay-card">
         <div class="card-head">
-          <svg class="icon-svg" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <svg class="icon-svg" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
           <span>ইউজার তালিকা ও ব্যালেন্স</span>
         </div>
         <p style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 14px;">যেকোনো ইউজারের ওপর ক্লিক করে সরাসরি ব্যালেন্স যোগ বা বিয়োগ করুন।</p>
@@ -526,7 +343,7 @@
     </section>
   </div>
 
-  <!-- ব্যালেন্স এড/রিমুভ মডাল -->
+  <!-- ব্যালেন্স মডাল -->
   <div id="coinModal" class="modal-overlay">
     <div class="modal-box" style="text-align: left;">
       <h3 id="modalUserName" style="font-size: 17px; margin-bottom: 4px; color: var(--text-main);">ইউজার</h3>
@@ -553,7 +370,7 @@
     </div>
   </div>
 
-  <!-- পোস্ট এডিট মডাল -->
+  <!-- এডিট মডাল -->
   <div id="editPostModal" class="modal-overlay">
     <div class="modal-box" style="text-align: left;">
       <h3 style="margin-bottom: 14px; color: var(--text-main);">পোস্ট এডিট করুন</h3>
@@ -574,7 +391,7 @@
     </div>
   </div>
 
-  <!-- এডমিন অ্যালার্ট পপআপ -->
+  <!-- পপআপ -->
   <div id="adminNoticePopup" class="modal-overlay">
     <div class="modal-box">
       <div class="modal-shape-icon" id="adPopIconContainer"></div>
@@ -590,20 +407,22 @@
     const firebaseConfig = {
       apiKey: "AIzaSyD3Vz6QaTt56qHEsuErJG_DV9a-1WKzp4I",
       authDomain: "abdullah-6fe05.firebaseapp.com",
+      databaseURL: "https://abdullah-6fe05-default-rtdb.firebaseio.com",
       projectId: "abdullah-6fe05",
       storageBucket: "abdullah-6fe05.firebasestorage.app",
       messagingSenderId: "686329630898",
       appId: "1:686329630898:web:17607281f0f70aaf3639ab"
     };
+
     firebase.initializeApp(firebaseConfig);
-    const db = firebase.firestore();
+    const rtdb = firebase.database();
 
     const tg = window.Telegram?.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
 
     const currentTelegramId = String(tg?.initDataUnsafe?.user?.id || "");
 
-    // কঠোর নিরাপত্তা চেক: ৮৮০৪৫৩৬৭৫৯৪ ছাড়া অন্য সবার জন্য ইংরেজি এক্সেস ডিনাইড স্ক্রিন
+    // কঠোর নিরাপত্তা চেক
     if (currentTelegramId === ADMIN_TELEGRAM_ID || currentTelegramId === "") {
       document.getElementById("adminRoot").style.display = "block";
       initAdminPanel();
@@ -613,7 +432,6 @@
 
     let targetUserId = null;
 
-    // ডার্ক মোড অন/অফ লজিক (ডিফল্ট: বন্ধ/লাইট মোড)
     let isDarkMode = localStorage.getItem("admin_dark_mode") === "true";
     function applyTheme() {
       const themeIconEl = document.getElementById("themeIcon");
@@ -637,7 +455,6 @@
       applyTheme();
     }
 
-    // লাইভ পোস্ট প্রিভিউ ফাংশন
     function updateLivePreview() {
       const title = document.getElementById("postTitle").value.trim();
       const banner = document.getElementById("postBanner").value.trim();
@@ -663,26 +480,27 @@
     }
 
     function initAdminPanel() {
-      db.collection("settings").doc("config").get().then(doc => {
-        if (doc.exists) {
-          const d = doc.data();
+      rtdb.ref("settings/config").on("value", snapshot => {
+        if (snapshot.exists()) {
+          const d = snapshot.val();
           document.getElementById("inputBotName").value = d.botName || "Bot Market BD";
           document.getElementById("inputTimer").value = d.timerSeconds || 15;
           document.getElementById("inputCoins").value = d.coinReward || 10;
         }
       });
 
-      // পোস্টস রিয়েলটাইম লোড
-      db.collection("posts").onSnapshot(snap => {
+      rtdb.ref("posts").on("value", snapshot => {
         const list = document.getElementById("postListContainer");
         list.innerHTML = "";
-        if (snap.empty) {
+        if (!snapshot.exists()) {
           list.innerHTML = `<p style="color:var(--text-muted); font-size:13px; text-align:center; padding:20px;">কোনো পোস্ট পাওয়া যায়নি</p>`;
           return;
         }
 
         const items = [];
-        snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+        snapshot.forEach(child => {
+          items.push({ id: child.key, ...child.val() });
+        });
         items.sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
 
         items.forEach(post => {
@@ -709,21 +527,20 @@
         });
       });
 
-      // ইউজারদের তালিকা
-      db.collection("users").onSnapshot(snap => {
+      rtdb.ref("users").on("value", snapshot => {
         const uList = document.getElementById("userListContainer");
         uList.innerHTML = "";
-        if (snap.empty) {
+        if (!snapshot.exists()) {
           uList.innerHTML = `<p style="color:var(--text-muted); font-size:13px; text-align:center; padding:20px;">কোনো ইউজার নেই</p>`;
           return;
         }
-        snap.forEach(doc => {
-          const u = doc.data();
+        snapshot.forEach(child => {
+          const u = child.val();
           uList.innerHTML += `
-            <div class="user-item-row" onclick="openCoinModal('${doc.id}', '${u.name || 'ইউজার'}', ${u.coins || 0})">
+            <div class="user-item-row" onclick="openCoinModal('${child.key}', '${u.name || 'ইউজার'}', ${u.coins || 0})">
               <div>
                 <strong style="color:var(--text-main);">${u.name || 'ইউজার'}</strong>
-                <div style="font-size:12px; color:var(--text-muted);">ID: ${doc.id}</div>
+                <div style="font-size:12px; color:var(--text-muted);">ID: ${child.key}</div>
               </div>
               <div style="color: var(--accent-blue); font-weight: 800;">${u.coins || 0} টাকা</div>
             </div>
@@ -737,16 +554,16 @@
       const timer = parseInt(document.getElementById("inputTimer").value) || 15;
       const coins = parseInt(document.getElementById("inputCoins").value) || 10;
       
-      db.collection("settings").doc("config").set({
+      rtdb.ref("settings/config").update({
         botName: botName,
         timerSeconds: timer,
         coinReward: coins
-      }, { merge: true }).then(() => {
+      }).then(() => {
         showAdminPopup("success", "সেটিংস সংরক্ষিত!", "বটের নাম ও কনফিগারেশন আপডেট হয়েছে।");
       });
     }
 
-    // পোস্ট হওয়ার সাথে সাথে ফর্ম রিসেট ও হোম পেজে সুইচ
+    // পোস্ট তৈরি এবং সরাসরি হোম পেজে রিডাইরেক্ট
     function publishNewPost() {
       const title = document.getElementById("postTitle").value.trim();
       const banner = document.getElementById("postBanner").value.trim();
@@ -771,18 +588,16 @@
         createdAt: Date.now()
       };
 
-      db.collection("posts").doc(newPostId).set(postPayload).then(() => {
+      rtdb.ref("posts/" + newPostId).set(postPayload).then(() => {
         btn.innerText = "পোস্ট পাবলিশ করুন";
         btn.disabled = false;
 
-        // ফর্ম সম্পূর্ণ ডিফল্ট/রিসেট করা
         document.getElementById("postTitle").value = "";
         document.getElementById("postBanner").value = "";
         document.getElementById("postVideo").value = "";
         document.getElementById("postAds").value = "";
         updateLivePreview();
 
-        // সাথে সাথে হোম পেজে (পোস্টসমূহ ট্যাবে) নিয়ে যাওয়া
         switchAdminTab('posts', document.getElementById('tab-btn-posts'));
         showAdminPopup("success", "পোস্ট সফল!", "পোস্টটি সফলভাবে সেভ হয়েছে এবং ইউজার প্যানেলে যুক্ত হয়েছে।");
       }).catch(err => {
@@ -794,7 +609,7 @@
 
     function deleteExistingPost(id) {
       if (confirm("আপনি কি নিশ্চিত এই পোস্টটি ডিলিট করতে চান?")) {
-        db.collection("posts").doc(id).delete().then(() => {
+        rtdb.ref("posts/" + id).remove().then(() => {
           showAdminPopup("success", "মুছে ফেলা হয়েছে", "পোস্টটি সম্পূর্ণ ডিলিট করা হয়েছে।");
         });
       }
@@ -816,7 +631,7 @@
       const video = document.getElementById("editDocVideo").value.trim();
       const ads = parseInt(document.getElementById("editDocAds").value) || 1;
 
-      db.collection("posts").doc(id).update({
+      rtdb.ref("posts/" + id).update({
         title: title,
         bannerUrl: banner,
         targetUrl: video,
@@ -844,9 +659,7 @@
       }
 
       const delta = isAdd ? amount : -amount;
-      db.collection("users").doc(targetUserId).update({
-        coins: firebase.firestore.FieldValue.increment(delta)
-      }).then(() => {
+      rtdb.ref("users/" + targetUserId + "/coins").transaction(c => (c || 0) + delta).then(() => {
         document.getElementById("coinModal").style.display = "none";
         showAdminPopup("success", "ব্যালেন্স আপডেট", "ইউজারের ব্যালেন্স সফলভাবে আপডেট হয়েছে।");
       });
