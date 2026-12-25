@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Admin Dashboard</title>
+  <title>Admin Dashboard - VIDEO CANTER</title>
 
   <!-- Telegram WebApp SDK -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -16,6 +16,7 @@
       --accent-blue: #0284c7;
       --accent-deep: #1d4ed8;
       --danger: #ef4444;
+      --shape-color: #0284c7;
     }
 
     body.light-theme {
@@ -27,10 +28,11 @@
       --header-bg: linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%);
       --input-bg: #f8fafc;
       --shadow-premium: 0 14px 34px rgba(2, 132, 199, 0.08), 0 2px 8px rgba(0, 0, 0, 0.03);
-      --nav-bg: rgba(255, 255, 255, 0.95);
+      --dock-bg: rgba(255, 255, 255, 0.96);
+      --dock-border: rgba(2, 132, 199, 0.2);
+      --dock-text: #64748b;
       --modal-bg: #ffffff;
       --shape-fill: rgba(2, 132, 199, 0.1);
-      --shape-color: #0284c7;
     }
 
     body.dark-theme {
@@ -42,10 +44,11 @@
       --header-bg: linear-gradient(135deg, #0369a1 0%, #081730 100%);
       --input-bg: #070f1e;
       --shadow-premium: 0 16px 36px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(2, 132, 199, 0.15);
-      --nav-bg: rgba(13, 25, 46, 0.96);
+      --dock-bg: rgba(10, 23, 46, 0.96);
+      --dock-border: rgba(56, 189, 248, 0.22);
+      --dock-text: #94a3b8;
       --modal-bg: #0e1b33;
       --shape-fill: rgba(56, 189, 248, 0.12);
-      --shape-color: #38bdf8;
     }
 
     * {
@@ -60,7 +63,7 @@
       background: var(--bg);
       color: var(--text-main);
       min-height: 100vh;
-      padding-bottom: 90px;
+      padding-bottom: 120px;
       overflow-x: hidden;
     }
 
@@ -76,6 +79,7 @@
       position: sticky; top: 0; z-index: 100;
     }
 
+    /* হেডার */
     .admin-header {
       background: var(--header-bg); padding: 16px 20px;
       border-radius: 0 0 24px 24px; box-shadow: 0 14px 30px rgba(2, 132, 199, 0.25);
@@ -93,23 +97,10 @@
     .theme-toggle-btn:active { transform: scale(0.95); }
     .theme-toggle-btn svg { width: 14px; height: 14px; stroke: #ffffff; }
 
-    .admin-nav-bar {
-      background: var(--nav-bg); backdrop-filter: blur(14px);
-      display: flex; border-bottom: 1px solid var(--card-border);
-      position: sticky; top: 68px; z-index: 80;
-    }
-    .admin-tab-btn {
-      flex: 1; padding: 14px 6px; border: none; background: transparent;
-      color: var(--text-muted); font-weight: 800; font-size: 12.5px;
-      cursor: pointer; text-align: center; display: flex; align-items: center;
-      justify-content: center; gap: 6px;
-    }
-    .admin-tab-btn.active { color: var(--accent-blue); border-bottom: 3px solid var(--accent-blue); }
-    body.dark-theme .admin-tab-btn.active { color: var(--accent-sky); border-bottom-color: var(--accent-sky); }
-
-    .admin-page { display: none; padding: 18px 16px; animation: tabFade 0.2s ease-out; }
+    /* পেজ কনটেইনার */
+    .admin-page { display: none; padding: 18px 16px; animation: tabFade 0.25s ease-out; }
     .admin-page.active { display: block; }
-    @keyframes tabFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes tabFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
     .clay-card {
       background: var(--card-bg); border-radius: 26px; padding: 20px;
@@ -142,6 +133,7 @@
       box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.5), 0 6px 18px rgba(56, 189, 248, 0.35);
     }
 
+    /* পোস্ট প্রিভিউ কার্ড */
     .post-preview-card {
       background: var(--card-bg); border: 1px solid var(--card-border);
       border-radius: 20px; overflow: hidden; margin-bottom: 16px; box-shadow: var(--shadow-premium);
@@ -165,29 +157,107 @@
       border: 2px dashed var(--accent-sky); border-radius: 24px; padding: 14px; margin-bottom: 18px; background: var(--input-bg);
     }
 
+    /* ইউজার লিস্ট ও স্ট্যাটাস কার্ড */
+    .metric-card {
+      background: var(--card-bg); border-radius: 22px; padding: 16px 20px;
+      margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center;
+      box-shadow: var(--shadow-premium); border: 1px solid var(--card-border);
+    }
+    .metric-left { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 15px; color: var(--text-main); }
+    .metric-icon-square {
+      width: 44px; height: 44px; border-radius: 14px; background: var(--shape-fill);
+      color: var(--accent-blue); display: flex; align-items: center; justify-content: center; border: 1px solid var(--card-border);
+    }
+
     .user-item-row {
       background: var(--input-bg); border: 1px solid var(--card-border);
       border-radius: 18px; padding: 14px 18px; margin-bottom: 10px;
       display: flex; justify-content: space-between; align-items: center; cursor: pointer;
     }
+    .user-item-row:active { border-color: var(--accent-sky); }
 
+    /* ========================================================
+       ইউজার প্যানেলের মতো নিচে ৩ডি ডক বটম মেনু (১০০% শিফট-মুক্ত)
+       ======================================================== */
+    .bottom-fixed-dock {
+      position: fixed; bottom: 14px; left: 16px; right: 16px; z-index: 100;
+      max-width: 440px; margin: 0 auto;
+    }
+    .glossy-dock-bar {
+      height: 66px; background: var(--dock-bg); backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px); border-radius: 36px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 8px; box-shadow: var(--shadow-premium); border: 1px solid var(--dock-border);
+    }
+    .dock-tab {
+      flex: 1 1 0; width: 0; height: 100%; border: none; background: transparent;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      cursor: pointer; color: var(--dock-text); padding: 0;
+    }
+    .tab-icon-box {
+      width: 38px; height: 38px; border-radius: 50%; display: flex;
+      align-items: center; justify-content: center;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s, box-shadow 0.25s;
+    }
+    .tab-icon-box svg { width: 20px; height: 20px; stroke: currentColor; fill: none; }
+    .tab-label-text { font-size: 10px; font-weight: 800; letter-spacing: 0.3px; text-transform: uppercase; margin-top: 2px; }
+
+    /* যে পেজেই যাবেন, সেই বাটন উপরে ৩ডি হয়ে উঠবে */
+    .dock-tab.active .tab-icon-box {
+      transform: translateY(-16px);
+      width: 52px; height: 52px;
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      color: #ffffff !important;
+      border: 3.5px solid var(--card-bg);
+      box-shadow: 0 8px 22px rgba(2, 132, 199, 0.55), inset 0 2px 2px rgba(255, 255, 255, 0.6);
+    }
+    .dock-tab.active .tab-icon-box svg { width: 22px; height: 22px; stroke: #ffffff; }
+    .dock-tab.active .tab-label-text {
+      color: var(--accent-blue); font-weight: 900; transform: translateY(-4px);
+    }
+    body.dark-theme .dock-tab.active .tab-label-text { color: var(--accent-sky); }
+
+    /* মডাল ও পপআপ */
     .modal-overlay {
       position: fixed; inset: 0; background: rgba(3, 7, 18, 0.82);
       display: none; align-items: center; justify-content: center; z-index: 200;
       padding: 16px; backdrop-filter: blur(8px);
     }
     .modal-box {
-      background: var(--modal-bg); border-radius: 28px; padding: 24px;
-      width: 100%; max-width: 360px; box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
-      border: 1px solid var(--card-border); text-align: center;
+      background: var(--modal-bg); border-radius: 28px; padding: 22px;
+      width: 100%; max-width: 400px; max-height: 85vh; overflow-y: auto;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6); border: 1px solid var(--card-border);
+      animation: zoomIn 0.2s ease-out;
     }
-    .modal-shape-icon {
-      width: 60px; height: 60px; border-radius: 50%; background: var(--shape-fill);
-      border: 1.5px solid var(--card-border); display: flex; align-items: center; justify-content: center;
-      margin: 0 auto 14px; color: var(--shape-color);
-    }
-    .modal-shape-icon svg { width: 28px; height: 28px; stroke: currentColor; }
+    @keyframes zoomIn { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
+    .modal-shape-icon {
+      width: 54px; height: 54px; border-radius: 50%; background: var(--shape-fill);
+      border: 1.5px solid var(--card-border); display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 12px; color: var(--accent-blue);
+    }
+    .modal-shape-icon svg { width: 26px; height: 26px; stroke: currentColor; }
+
+    /* আনলক হিস্টোরি স্টাইল */
+    .history-card {
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .history-title { font-size: 13px; font-weight: 700; color: var(--text-main); margin-bottom: 2px; }
+    .history-meta { font-size: 11px; color: var(--text-muted); }
+    .history-tag {
+      font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 8px;
+    }
+    .tag-tk { background: rgba(56, 189, 248, 0.15); color: var(--accent-sky); border: 1px solid rgba(56, 189, 248, 0.3); }
+    .tag-ad { background: rgba(2, 132, 199, 0.15); color: var(--accent-blue); border: 1px solid rgba(2, 132, 199, 0.3); }
+
+    /* ইংরেজি এক্সেস ডিনাইড স্ক্রিন */
     .access-denied-wrap {
       min-height: 80vh; display: flex; flex-direction: column; align-items: center;
       justify-content: center; padding: 30px 20px; text-align: center;
@@ -207,7 +277,7 @@
 
   <div class="top-notch-strip"></div>
 
-  <!-- Access Denied Screen (English) -->
+  <!-- ইংরেজি সিকিউরিটি এক্সেস ডিনাইড স্ক্রিন -->
   <div id="unauthorizedBox" style="display:none;" class="access-denied-wrap">
     <div class="denied-icon-shape">
       <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
@@ -221,8 +291,9 @@
     </div>
   </div>
 
-  <!-- Admin Interface -->
+  <!-- মূল এডমিন ইন্টারফেস -->
   <div id="adminRoot" style="display:none;">
+    <!-- হেডার (ডার্ক মোড টগল সহ) -->
     <header class="admin-header">
       <div class="brand-title">
         <svg class="icon-svg" style="width:22px; height:22px; stroke: #fff;" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
@@ -237,24 +308,7 @@
       </button>
     </header>
 
-    <nav class="admin-nav-bar">
-      <button class="admin-tab-btn active" id="tab-btn-posts" onclick="switchAdminTab('posts', this)">
-        <svg class="icon-svg" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-        <span>পোস্টসমূহ</span>
-      </button>
-
-      <button class="admin-tab-btn" id="tab-btn-create" onclick="switchAdminTab('create', this)">
-        <svg class="icon-svg" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        <span>নতুন পোস্ট</span>
-      </button>
-
-      <button class="admin-tab-btn" id="tab-btn-users" onclick="switchAdminTab('users', this)">
-        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        <span>ইউজার লিস্ট</span>
-      </button>
-    </nav>
-
-    <!-- পেজ ১: পোস্টসমূহ ও সেটিংস -->
+    <!-- পেজ ১: পোস্টসমূহ ও সেটিংস (হোম পেজ) -->
     <main id="postsTab" class="admin-page active">
       <div class="clay-card">
         <div class="card-head">
@@ -262,7 +316,7 @@
           <span>বটের নাম ও কনফিগারেশন</span>
         </div>
         <label>বটের নাম (AppName):</label>
-        <input type="text" id="inputBotName" placeholder="যেমন: Bot Market BD">
+        <input type="text" id="inputBotName" placeholder="যেমন: VIDEO CANTER">
 
         <label>এডসে কমপক্ষে কত সেকেন্ড থাকতে হবে?:</label>
         <input type="number" id="inputTimer" placeholder="যেমন: 15">
@@ -339,50 +393,109 @@
       </div>
     </section>
 
-    <!-- পেজ ৩: ইউজার লিস্ট -->
+    <!-- পেজ ৩: ইউজার লিস্ট (মোট ইউজার সংখ্যা সহ) -->
     <section id="usersTab" class="admin-page">
+      <!-- মোট ইউজার কাউন্ট কার্ড -->
+      <div class="metric-card">
+        <div class="metric-left">
+          <div class="metric-icon-square">
+            <svg class="icon-svg" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <div>
+            <div style="font-size: 15px; font-weight: 800;">মোট রেজিস্টার্ড ইউজার</div>
+            <div style="font-size: 11px; color: var(--text-muted); font-weight: 600;">সরাসরি ডাটাবেজ থেকে</div>
+          </div>
+        </div>
+        <div style="font-size: 18px; font-weight: 900; color: var(--accent-blue);" id="totalUsersCount">0 জন</div>
+      </div>
+
       <div class="clay-card">
         <div class="card-head">
-          <svg class="icon-svg" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
-          <span>ইউজার তালিকা ও ব্যালেন্স</span>
+          <svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+          <span>ইউজার তালিকা ও হিস্টোরি</span>
         </div>
-        <p style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 14px;">যেকোনো ইউজারের ওপর ক্লিক করে সরাসরি ব্যালেন্স যোগ বা বিয়োগ করুন।</p>
+        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;">ইউজারের ওপর ক্লিক করে ব্যালেন্স কন্ট্রোল ও আনলক করা ভিডিও হিস্টোরি দেখুন।</p>
         <div id="userListContainer">ইউজার লোড হচ্ছে...</div>
       </div>
     </section>
   </div>
 
-  <!-- ব্যালেন্স মডাল -->
+  <!-- নিচে ৩ডি ডক বটম মেনু (ইউজার প্যানেলের মতো সেম) -->
+  <div class="bottom-fixed-dock">
+    <nav class="glossy-dock-bar">
+      <!-- বাটন ১: পোস্টসমূহ -->
+      <button class="dock-tab active" id="nav-posts" onclick="switchDynamicAdminTab('posts')">
+        <div class="tab-icon-box">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        </div>
+        <span class="tab-label-text">পোস্টসমূহ</span>
+      </button>
+
+      <!-- বাটন ২: নতুন পোস্ট -->
+      <button class="dock-tab" id="nav-create" onclick="switchDynamicAdminTab('create')">
+        <div class="tab-icon-box">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </div>
+        <span class="tab-label-text">নতুন পোস্ট</span>
+      </button>
+
+      <!-- বাটন ৩: ইউজার লিস্ট -->
+      <button class="dock-tab" id="nav-users" onclick="switchDynamicAdminTab('users')">
+        <div class="tab-icon-box">
+          <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <span class="tab-label-text">ইউজার লিস্ট</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ইউজার ডিটেইলস ও আনলক হিস্টোরি মডাল -->
   <div id="coinModal" class="modal-overlay">
     <div class="modal-box" style="text-align: left;">
-      <h3 id="modalUserName" style="font-size: 17px; margin-bottom: 4px; color: var(--text-main);">ইউজার</h3>
-      <p id="modalUserId" style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;">ID: --</p>
-      
-      <div style="background: var(--input-bg); border: 1px solid var(--card-border); padding: 14px; border-radius: 16px; margin-bottom: 14px; font-weight:700;">
-        বর্তমান ব্যালেন্স: <strong id="modalUserBalance" style="color: var(--accent-blue); font-size: 16px;">0</strong> টাকা
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <div>
+          <h3 id="modalUserName" style="font-size: 17px; color: var(--text-main); font-weight: 800;">ইউজার নাম</h3>
+          <p id="modalUserId" style="font-size: 11.5px; color: var(--text-muted);">ID: --</p>
+        </div>
+        <div style="background: var(--input-bg); border: 1px solid var(--card-border); padding: 8px 14px; border-radius: 14px; text-align: right;">
+          <span style="font-size: 10px; color: var(--text-muted); display: block; font-weight: 700;">ব্যালেন্স</span>
+          <strong id="modalUserBalance" style="color: var(--accent-blue); font-size: 15px;">0</strong> <span style="font-size: 11px;">টাকা</span>
+        </div>
       </div>
 
-      <label>টাকার পরিমাণ:</label>
-      <input type="number" id="adjustCoinAmount" placeholder="যেমন: 50">
-
-      <div style="display: flex; gap: 8px; margin-bottom: 10px;">
-        <button class="btn-submit btn-sky" style="padding: 12px;" onclick="commitCoinAdjustment(true)">
-          <svg class="icon-svg" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <!-- ব্যালেন্স অ্যাড/রিমুভ -->
+      <label style="margin-top: 10px;">টাকার পরিমাণ (যোগ/বিয়োগ):</label>
+      <input type="number" id="adjustCoinAmount" placeholder="যেমন: 50" style="margin-bottom: 8px;">
+      <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+        <button class="btn-submit btn-sky" style="padding: 10px; font-size: 13px;" onclick="commitCoinAdjustment(true)">
+          <svg class="icon-svg" style="width: 15px; height: 15px;" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           <span>যোগ করুন</span>
         </button>
-        <button class="btn-submit" style="background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #ef4444; padding: 12px;" onclick="commitCoinAdjustment(false)">
-          <svg class="icon-svg" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <button class="btn-submit" style="background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #ef4444; padding: 10px; font-size: 13px;" onclick="commitCoinAdjustment(false)">
+          <svg class="icon-svg" style="width: 15px; height: 15px;" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg>
           <span>বিয়োগ করুন</span>
         </button>
       </div>
-      <button class="btn-submit" style="background: var(--input-bg); border: 1px solid var(--card-border); color: var(--text-main); padding: 12px;" onclick="document.getElementById('coinModal').style.display='none'">বাতিল</button>
+
+      <!-- আনলক করা ভিডিও হিস্টোরি সেকশন -->
+      <div style="border-top: 1px solid var(--card-border); padding-top: 12px;">
+        <h4 style="font-size: 13.5px; font-weight: 800; color: var(--text-main); margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
+          <svg class="icon-svg" style="width: 16px; height: 16px; stroke: var(--accent-blue);" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <span>আনলক করা ভিডিও হিস্টোরি</span>
+        </h4>
+        <div id="userUnlockHistoryList">
+          <p style="font-size: 12px; color: var(--text-muted); text-align: center; padding: 10px;">লোড হচ্ছে...</p>
+        </div>
+      </div>
+
+      <button class="btn-submit" style="background: var(--input-bg); border: 1px solid var(--card-border); color: var(--text-main); padding: 11px; margin-top: 14px;" onclick="document.getElementById('coinModal').style.display='none'">বন্ধ করুন</button>
     </div>
   </div>
 
-  <!-- এডিট মডাল -->
+  <!-- এডিট পোস্ট মডাল -->
   <div id="editPostModal" class="modal-overlay">
     <div class="modal-box" style="text-align: left;">
-      <h3 style="margin-bottom: 14px; color: var(--text-main);">পোস্ট এডিট করুন</h3>
+      <h3 style="margin-bottom: 14px; color: var(--text-main); font-weight: 800;">পোস্ট এডিট করুন</h3>
       <input type="hidden" id="editDocId">
       <label>টাইটেল:</label>
       <input type="text" id="editDocTitle">
@@ -408,11 +521,11 @@
     </div>
   </div>
 
-  <!-- পপআপ -->
+  <!-- পপআপ নোটিফিকেশন -->
   <div id="adminNoticePopup" class="modal-overlay">
     <div class="modal-box">
       <div class="modal-shape-icon" id="adPopIconContainer"></div>
-      <h3 id="adPopTitle" style="font-size: 18px; margin-bottom: 6px; color: var(--text-main);">সফল হয়েছে</h3>
+      <h3 id="adPopTitle" style="font-size: 18px; margin-bottom: 6px; color: var(--text-main); font-weight: 800;">সফল হয়েছে</h3>
       <p id="adPopDesc" style="font-size: 13px; color: var(--text-muted); margin-bottom: 18px;">বিবরণ</p>
       <button class="btn-submit btn-sky" onclick="document.getElementById('adminNoticePopup').style.display='none'">ঠিক আছে</button>
     </div>
@@ -435,6 +548,7 @@
     }
 
     let targetUserId = null;
+    let cachedUsersData = {};
 
     let isDarkMode = localStorage.getItem("admin_dark_mode") === "true";
     function applyTheme() {
@@ -492,7 +606,7 @@
       setInterval(() => {
         loadPosts();
         loadUsers();
-      }, 10000);
+      }, 9000);
     }
 
     async function loadSettings() {
@@ -500,12 +614,12 @@
         const res = await fetch(`${DB_BASE_URL}/settings/config.json`);
         const d = await res.json();
         if (d) {
-          document.getElementById("inputBotName").value = d.botName || "Bot Market BD";
+          document.getElementById("inputBotName").value = d.botName || "VIDEO CANTER";
           document.getElementById("inputTimer").value = d.timerSeconds || 15;
           document.getElementById("inputCoins").value = d.coinReward || 10;
         }
       } catch (e) {
-        console.error("Config load error", e);
+        console.error(e);
       }
     }
 
@@ -552,7 +666,7 @@
           `;
         });
       } catch (e) {
-        console.error("Posts error", e);
+        console.error(e);
       }
     }
 
@@ -564,29 +678,37 @@
         uList.innerHTML = "";
 
         if (!data) {
+          document.getElementById("totalUsersCount").innerText = "0 জন";
           uList.innerHTML = `<p style="color:var(--text-muted); font-size:13px; text-align:center; padding:20px;">কোনো ইউজার নেই</p>`;
           return;
         }
 
-        for (let uid in data) {
+        cachedUsersData = data;
+        const uKeys = Object.keys(data);
+        document.getElementById("totalUsersCount").innerText = uKeys.length + " জন";
+
+        for (let uid of uKeys) {
           const u = data[uid];
           uList.innerHTML += `
             <div class="user-item-row" onclick="openCoinModal('${uid}', '${u.name || 'ইউজার'}', ${u.coins || 0})">
               <div>
-                <strong style="color:var(--text-main);">${u.name || 'ইউজার'}</strong>
-                <div style="font-size:12px; color:var(--text-muted);">ID: ${uid}</div>
+                <strong style="color:var(--text-main); font-size: 14.5px;">${u.name || 'ইউজার'}</strong>
+                <div style="font-size:11.5px; color:var(--text-muted);">ID: ${uid}</div>
               </div>
-              <div style="color: var(--accent-blue); font-weight: 800;">${u.coins || 0} টাকা</div>
+              <div style="text-align: right;">
+                <div style="color: var(--accent-blue); font-weight: 900; font-size: 14.5px;">${u.coins || 0} টাকা</div>
+                <span style="font-size: 10px; color: var(--accent-sky); font-weight: 700;">হিস্টোরি দেখুন &gt;</span>
+              </div>
             </div>
           `;
         }
       } catch (e) {
-        console.error("Users load error", e);
+        console.error(e);
       }
     }
 
     async function saveAdminSettings() {
-      const botName = document.getElementById("inputBotName").value.trim() || "Bot Market BD";
+      const botName = document.getElementById("inputBotName").value.trim() || "VIDEO CANTER";
       const timer = parseInt(document.getElementById("inputTimer").value) || 15;
       const coins = parseInt(document.getElementById("inputCoins").value) || 10;
       
@@ -605,7 +727,7 @@
         if (res.ok) {
           showAdminPopup("success", "সেটিংস সংরক্ষিত!", "বটের নাম ও কনফিগারেশন আপডেট হয়েছে।");
         } else {
-          showAdminPopup("error", "ত্রুটি", "Rules চেক করুন! Data save rejected.");
+          showAdminPopup("error", "ত্রুটি", "Rules চেক করুন!");
         }
       } catch (err) {
         showAdminPopup("error", "নেটওয়ার্ক ত্রুটি", err.message);
@@ -656,8 +778,8 @@
           document.getElementById("postPrice").value = "";
           updateLivePreview();
 
-          switchAdminTab('posts', document.getElementById('tab-btn-posts'));
-          showAdminPopup("success", "পোস্ট সফল!", "পোস্টটি সরাসরি ডাটাবেজে সেভ হয়েছে এবং হোম পেজে যোগ হয়েছে।");
+          switchDynamicAdminTab('posts');
+          showAdminPopup("success", "পোস্ট সফল!", "পোস্টটি সরাসরি ডাটাবেজে সেভ হয়েছে এবং পোস্টসমূহ পেজে চলে এসেছেন।");
           loadPosts();
         } else {
           showAdminPopup("error", "পোস্ট ব্যর্থ", "Firebase Realtime Database Rules চেক করুন!");
@@ -721,13 +843,48 @@
       }
     }
 
+    // ইউজার মডাল ওপেন এবং আনলক করা ভিডিও হিস্টোরি দেখানো
     function openCoinModal(uid, name, balance) {
       targetUserId = uid;
       document.getElementById("modalUserName").innerText = name;
       document.getElementById("modalUserId").innerText = "ID: " + uid;
       document.getElementById("modalUserBalance").innerText = balance;
       document.getElementById("adjustCoinAmount").value = "";
+      
+      const historyContainer = document.getElementById("userUnlockHistoryList");
+      historyContainer.innerHTML = `<p style="font-size: 12px; color: var(--text-muted); text-align: center; padding: 10px;">লোড হচ্ছে...</p>`;
       document.getElementById("coinModal").style.display = "flex";
+
+      const userData = cachedUsersData[uid];
+      if (userData && userData.unlockedPosts) {
+        const posts = userData.unlockedPosts;
+        let html = "";
+        const now = Date.now();
+        const TWENTY_FOUR_HOURS = 24 * 60 * 60 * 1000;
+
+        for (let pId in posts) {
+          const item = posts[pId];
+          const diff = now - (item.unlockedAt || 0);
+          const isActive = diff < TWENTY_FOUR_HOURS;
+          const dateStr = item.unlockedAt ? new Date(item.unlockedAt).toLocaleDateString('bn-BD', { hour: '2-digit', minute: '2-digit' }) : 'তারিখ নেই';
+          const methodTag = item.method === 'tk' 
+            ? `<span class="history-tag tag-tk">টাকা দিয়ে আনলক</span>`
+            : `<span class="history-tag tag-ad">এডস দেখে আনলক</span>`;
+
+          html += `
+            <div class="history-card">
+              <div>
+                <div class="history-title">${item.title || 'ভিডিও টাইটেল'}</div>
+                <div class="history-meta">${dateStr} | ${isActive ? '<span style="color:#10b981; font-weight:700;">২৪ ঘণ্টা সক্রিয়</span>' : '<span style="color:#ef4444; font-weight:700;">মেয়াদ শেষ</span>'}</div>
+              </div>
+              <div>${methodTag}</div>
+            </div>
+          `;
+        }
+        historyContainer.innerHTML = html || `<p style="font-size: 12px; color: var(--text-muted); text-align: center; padding: 10px;">এই ইউজার এখনো কোনো ভিডিও আনলক করেনি।</p>`;
+      } else {
+        historyContainer.innerHTML = `<p style="font-size: 12px; color: var(--text-muted); text-align: center; padding: 10px;">এই ইউজার এখনো কোনো ভিডিও আনলক করেনি।</p>`;
+      }
     }
 
     async function commitCoinAdjustment(isAdd) {
@@ -754,12 +911,16 @@
       }
     }
 
-    function switchAdminTab(tabKey, btnElement) {
+    // নিচে ৩ডি ডক বটম মেনু ডাইনামিক সুইচ (১০০% শিফট-মুক্ত)
+    function switchDynamicAdminTab(targetTab) {
       document.querySelectorAll(".admin-page").forEach(p => p.classList.remove("active"));
-      document.querySelectorAll(".admin-tab-btn").forEach(b => b.classList.remove("active"));
-      document.getElementById(tabKey + "Tab").classList.add("active");
-      if (btnElement) {
-        btnElement.classList.add("active");
+      document.querySelectorAll(".dock-tab").forEach(t => t.classList.remove("active"));
+
+      document.getElementById(targetTab + "Tab").classList.add("active");
+
+      const activeBtn = document.getElementById("nav-" + targetTab);
+      if (activeBtn) {
+        activeBtn.classList.add("active");
       }
     }
   </script>
